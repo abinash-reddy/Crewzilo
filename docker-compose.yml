@@ -1,0 +1,124 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: agentforge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PGUSER:-agentforge}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-agentforge_dev}
+      POSTGRES_DB: ${PGDATABASE:-agentforge_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - agentforge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-agentforge} -d ${PGDATABASE:-agentforge_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: agentforge-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./infrastructure/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - agentforge_redisdata:/data
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../infrastructure/docker/backend.Dockerfile
+    container_name: agentforge-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      CORS_ORIGIN: http://localhost:5173
+      DATABASE_URL: postgresql://agentforge:agentforge_dev@postgres:5432/agentforge_db
+      REDIS_URL: redis://redis:6379
+      AI_ENGINE_URL: http://ai-engine:8000
+      # Shared secret for backend/worker -> engine calls. Set it in a root .env
+      # file (>= 32 random chars); when empty, execution is disabled.
+      ENGINE_INTERNAL_TOKEN: ${ENGINE_INTERNAL_TOKEN:-}
+      ARTIFACT_STORAGE_DIR: /app/var/artifacts
+    volumes:
+      - agentforge_artifacts:/app/var/artifacts
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      # Execution worker: same image as the API, separate process. Pulls execution
+  # ids from Redis, calls the engine, persists steps/logs/results.
+  worker:
+    build:
+      context: ./backend
+      dockerfile: ../infrastructure/docker/backend.Dockerfile
+    container_name: agentforge-worker
+    restart: unless-stopped
+    command: ["npm", "run", "worker"]
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://agentforge:agentforge_dev@postgres:5432/agentforge_db
+      REDIS_URL: redis://redis:6379
+      AI_ENGINE_URL: http://ai-engine:8000
+      ENGINE_INTERNAL_TOKEN: ${ENGINE_INTERNAL_TOKEN:-}
+      EXECUTION_WORKER_CONCURRENCY: ${EXECUTION_WORKER_CONCURRENCY:-2}
+      ARTIFACT_STORAGE_DIR: /app/var/artifacts
+    volumes:
+      - agentforge_artifacts:/app/var/artifacts
+    stop_grace_period: 40s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-engine:
+        condition: service_started
+
+  # The engine runs only the constrained agent_chat adapter (no user code).
+  # Hardened anyway: non-root, read-only rootfs, no capabilities, bounded
+  # CPU/memory/pids, no Docker socket, internal-only port binding.
+  ai-engine:
+    build:
+      context: ./ai-engine
+      dockerfile: ../infrastructure/docker/ai-engine.Dockerfile
+    container_name: agentforge-ai-engine
+    restart: unless-stopped
+    environment:
+      APP_ENV: development
+      PORT: 8000
+      ENGINE_INTERNAL_TOKEN: ${ENGINE_INTERNAL_TOKEN:-}
+      ENGINE_PROVIDER_MODE: ${ENGINE_PROVIDER_MODE:-live}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+
+volumes:
+  agentforge_pgdata:
+  agentforge_redisdata:
+  agentforge_artifacts:

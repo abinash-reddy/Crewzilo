@@ -1,0 +1,897 @@
+@import "tailwindcss";
+
+/*
+ * Design system: "Iron, gold and signal".
+ *
+ * The interface is iron-black on cool porcelain. Colour is spent in three
+ * places only, so each keeps its meaning:
+ *   - gold    money moving (payments, earnings) and the brand spark
+ *   - signal  something is alive: an agent running, a healthy service
+ *   - the six agent accents in src/lib/agentColors.ts and the status colours
+ *
+ * Every colour in the app resolves to a token in this file. Dark surfaces
+ * (the "stage") re-point the primary tokens to gold, so the same component
+ * reads correctly on porcelain and on iron without knowing where it sits.
+ */
+:root {
+  /* Surfaces */
+  --bg: #F3F4F7;
+  --surface: #FFFFFF;
+  --surface-1: #FFFFFF;
+  --surface-2: #ECEEF3;
+  --border: #DDE0E7;
+
+  /* Text */
+  --ink: #0F1115;
+  --ink-2: #4A5060;
+  --text: #0F1115;
+  --text-2: #4A5060;
+  --text-3: #687083;
+
+  /* Primary: iron on light surfaces. */
+  --primary: #0F1115;
+  --primary-hover: #2B2F3A;
+  --primary-bright: #3F4554;
+  --primary-soft: #E9ECF2;
+  --primary-line: #CDD2DC;
+  --on-primary: #FFFFFF;
+  --brand: #0F1115;
+  --brand-fg: #FFFFFF;
+
+  /* Gold: money and the brand spark. */
+  --gold: #F2B233;
+  --gold-bright: #FFD27A;
+  --gold-deep: #946000;
+  --gold-soft: #FFF4DA;
+
+  /* Signal: alive / running. */
+  --signal: #3DDBB8;
+  --live: #0F766E;
+  --live-soft: #CCFBF1;
+
+  /* Status */
+  --warn: #B45309;
+  --warn-soft: #FEF3C7;
+  --danger: #B91C1C;
+  --danger-soft: #FEE2E2;
+  --amber: #B45309;
+  --amber-fill: #FEF3C7;
+  --success: #0F766E;
+  --info: #0E7490;
+  --mint: #E9ECF2;
+
+  /* Stage: the dark surfaces that carry the animated visuals. */
+  --stage: #0B0C10;
+  --stage-2: #13151B;
+  --stage-3: #1C1F27;
+  --stage-line: rgba(255, 255, 255, 0.1);
+
+  /* Chart series (fixed order). Gold first: most charts here are money. */
+  --chart-1: #D99A06;
+  --chart-2: #0F766E;
+  --chart-3: #3F4554;
+  --chart-4: #6D28D9;
+  --chart-5: #BE123C;
+  --chart-6: #0E7490;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 480ms;
+}
+
+/* Unbounded is drawn very wide; set a little smaller it fits lines made for ordinary headings. */
+@font-face {
+  font-family: "Unbounded Fitted";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  size-adjust: 84%;
+  src: url("../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-181, U+186-18A, U+18E-194, U+196-1A1, U+1A4-1A5, U+1A9-1AA, U+1AC-1B9, U+1C0-1F5, U+1F8-220, U+226-233, U+237-23E, U+241-254, U+256-257, U+259, U+25B, U+25F-261, U+263-26A, U+26C, U+26F, U+271-272, U+275, U+278, U+27D-27E, U+283-284, U+288-28C, U+28E, U+292, U+294-295, U+298, U+29D, U+2A7, U+2B0-2B3, U+2B7-2B9, U+2BC, U+2BE-2C1, U+2C7-2C9, U+2DD, U+2E1-2E3, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1D7D, U+1DBB, U+1DBF, U+1E00-1E9B, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A3-20A4, U+20A6, U+20A9, U+20AB, U+20AD, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20BD, U+2C63-2C66, U+2C6D-2C70, U+2C72-2C73, U+A726-A727, U+A78B-A78D, U+A798-A799, U+A7AA, U+A7AC-A7AE, U+A7B2-A7B7;
+}
+@font-face {
+  font-family: "Unbounded Fitted";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  size-adjust: 84%;
+  src: url("../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+20-7E, U+A0-B4, U+B6-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+1DE-1DF, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+329, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@theme {
+  --font-body: "Hanken Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: "Unbounded Fitted", "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-brand);
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-bright: var(--primary-bright);
+  --color-on-primary: var(--on-primary);
+  --color-live: var(--live);
+  --color-live-soft: var(--live-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-gold-deep: var(--gold-deep);
+  --color-gold-soft: var(--gold-soft);
+  --color-signal: var(--signal);
+  --color-stage: var(--stage);
+  --color-stage-2: var(--stage-2);
+  --color-stage-3: var(--stage-3);
+
+  /* Semantic names used across the app. forge = primary, mint = its soft
+     tint; the names predate this palette and are kept to avoid churn. */
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-2);
+  --color-mist: var(--surface-2);
+  --color-line: var(--border);
+  --color-forge: var(--primary);
+  --color-forge-deep: var(--primary-hover);
+  --color-forge-bright: var(--primary-bright);
+  --color-forge-line: var(--primary-line);
+  --color-mint: var(--primary-soft);
+  --color-spark: var(--gold);
+  --color-spark-soft: var(--gold-soft);
+  --color-wait: #B45309;
+  --color-wait-soft: #FEF3C7;
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  /* Older screens use Tailwind's emerald-* scale for the primary colour. */
+  --color-emerald-50: #F4F5F8;
+  --color-emerald-100: var(--primary-soft);
+  --color-emerald-200: var(--primary-line);
+  --color-emerald-300: #AEB5C3;
+  --color-emerald-400: #7D8597;
+  --color-emerald-500: var(--primary-bright);
+  --color-emerald-600: var(--primary);
+  --color-emerald-700: var(--primary-hover);
+  --color-emerald-800: #1D2028;
+  --color-emerald-900: #14161B;
+  --color-emerald-950: #0B0C10;
+
+  /* Neutral scale: cool iron greys instead of Tailwind's blue-tinted slate. */
+  --color-slate-50: #F6F7F9;
+  --color-slate-100: #ECEEF3;
+  --color-slate-200: #DDE0E7;
+  --color-slate-300: #C3C8D3;
+  --color-slate-400: #8D94A4;
+  --color-slate-500: #687083;
+  --color-slate-600: #4A5060;
+  --color-slate-700: #343945;
+  --color-slate-800: #1E2129;
+  --color-slate-900: #13151B;
+  --color-slate-950: #0B0C10;
+
+  /* Legacy alias tokens */
+  --color-violet-brand: var(--primary-hover);
+  --color-violet-light: var(--primary-bright);
+  --color-teal-brand: #0F766E;
+  --color-teal-light: #14B8A6;
+
+  --shadow-soft: 0 18px 48px -18px rgba(15, 17, 21, 0.22), 0 4px 12px -6px rgba(15, 17, 21, 0.08);
+  --shadow-card: 0 1px 0 0 rgba(15, 17, 21, 0.03), 0 6px 20px -10px rgba(15, 17, 21, 0.12);
+  --shadow-lift: 0 2px 0 0 rgba(15, 17, 21, 0.04), 0 22px 44px -20px rgba(15, 17, 21, 0.28);
+  --shadow-glow-violet: 0 16px 40px -14px rgba(242, 178, 51, 0.45);
+  --shadow-glow-teal: 0 16px 40px -14px rgba(61, 219, 184, 0.35);
+  --shadow-glow-gold: 0 0 0 1px rgba(242, 178, 51, 0.35), 0 18px 50px -16px rgba(242, 178, 51, 0.55);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-page-in: page-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-ring: ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  --animate-dash: dash 1.1s linear infinite;
+  --animate-marquee: marquee 36s linear infinite;
+  --animate-blink: blink 1.1s steps(2, start) infinite;
+  --animate-orbit: orbit 18s linear infinite;
+  --animate-sheen: sheen 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes ring {
+    0% { transform: scale(0.6); opacity: 0.7; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  @keyframes dash {
+    to { stroke-dashoffset: -20; }
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes blink {
+    to { visibility: hidden; }
+  }
+  @keyframes orbit {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes sheen {
+    0% { transform: translateX(-120%) skewX(-18deg); }
+    60%, 100% { transform: translateX(220%) skewX(-18deg); }
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    color-scheme: light;
+    background-color: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    letter-spacing: -0.006em;
+  }
+
+  /* Unbounded: round, wide and heavy, like the agents themselves. */
+  h1, h2, h3, h4, h5, h6, .font-brand, .font-display {
+    font-family: var(--font-brand);
+      letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .brand-surface :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-body);
+    font-variation-settings: normal;
+    letter-spacing: -0.012em;
+  }
+
+  p, li, dd {
+    text-wrap: pretty;
+  }
+
+  code, kbd, samp, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-feature-settings: "zero", "ss02";
+    letter-spacing: -0.01em;
+  }
+
+  /* One transition for every interactive element, so nothing snaps.
+     Transform and opacity are left out: motion drives those from script. */
+  a, button, [role="button"], [role="tab"], [role="menuitem"], input, select, textarea, summary {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+      box-shadow;
+    transition-duration: var(--dur);
+    transition-timing-function: var(--ease-out);
+  }
+
+  button:not(:disabled):active, [role="button"]:active, a[class*="rounded"]:active {
+    transform: translateY(0.5px) scale(0.985);
+    transition-duration: 60ms;
+  }
+
+  ::selection {
+    background: var(--gold);
+    color: #14110A;
+  }
+
+  :focus-visible {
+    outline-color: var(--primary);
+  }
+
+  /* Slim, quiet scrollbars. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #C3C8D3 transparent;
+  }
+}
+
+/* ---------------------------------------------------------------- stage
+   Dark surfaces. Primary tokens become gold here, so buttons, links, icons
+   and focus rings written for light pages stay visible on iron. The alias
+   variables are repeated because a custom property that points at another
+   is resolved where it is declared, not where it is used. */
+.stage,
+.stage-scope,
+.bg-ink,
+.bg-stage,
+.bg-stage-2,
+.bg-slate-800,
+.bg-slate-900,
+.bg-slate-950,
+.bg-black {
+  --primary: var(--gold);
+  --primary-hover: var(--gold-bright);
+  --primary-bright: var(--gold-bright);
+  --primary-soft: rgba(242, 178, 51, 0.16);
+  --primary-line: rgba(242, 178, 51, 0.34);
+  --on-primary: #14110A;
+
+  --color-primary: var(--gold);
+  --color-primary-hover: var(--gold-bright);
+  --color-primary-bright: var(--gold-bright);
+  --color-primary-soft: rgba(242, 178, 51, 0.16);
+  --color-on-primary: #14110A;
+  --color-brand: var(--gold);
+  --color-forge: var(--gold);
+  --color-forge-deep: var(--gold-bright);
+  --color-forge-bright: var(--gold-bright);
+  --color-forge-line: rgba(242, 178, 51, 0.34);
+  --color-mint: rgba(242, 178, 51, 0.16);
+  --color-emerald-100: rgba(242, 178, 51, 0.16);
+  --color-emerald-200: rgba(242, 178, 51, 0.34);
+  --color-emerald-300: var(--gold-bright);
+  --color-emerald-400: var(--gold-bright);
+  --color-emerald-500: var(--gold-bright);
+  --color-emerald-600: var(--gold);
+  --color-emerald-700: var(--gold-bright);
+  --color-violet-brand: var(--gold-bright);
+  --color-violet-light: var(--gold-bright);
+
+  scrollbar-color: #343945 transparent;
+}
+
+.stage {
+  background-color: var(--stage);
+  color: #FFFFFF;
+}
+
+.stage ::selection {
+  background: var(--gold);
+  color: #14110A;
+}
+
+/* A light island inside a stage gets the light tokens back. */
+.stage-reset {
+  --primary: #0F1115;
+  --primary-hover: #2B2F3A;
+  --primary-bright: #3F4554;
+  --primary-soft: #E9ECF2;
+  --primary-line: #CDD2DC;
+  --on-primary: #FFFFFF;
+
+  --color-primary: #0F1115;
+  --color-primary-hover: #2B2F3A;
+  --color-primary-bright: #3F4554;
+  --color-primary-soft: #E9ECF2;
+  --color-on-primary: #FFFFFF;
+  --color-brand: #0F1115;
+  --color-forge: #0F1115;
+  --color-forge-deep: #2B2F3A;
+  --color-forge-bright: #3F4554;
+  --color-forge-line: #CDD2DC;
+  --color-mint: #E9ECF2;
+  --color-emerald-100: #E9ECF2;
+  --color-emerald-200: #CDD2DC;
+  --color-emerald-300: #AEB5C3;
+  --color-emerald-400: #7D8597;
+  --color-emerald-500: #3F4554;
+  --color-emerald-600: #0F1115;
+  --color-emerald-700: #2B2F3A;
+  --color-violet-brand: #2B2F3A;
+  --color-violet-light: #3F4554;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- type */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Display sizes. Width is part of the voice: wide for statements. */
+.type-hero {
+  font-family: var(--font-brand);
+  font-weight: 800;
+  font-size: clamp(2.35rem, 5.6vw + 0.6rem, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.type-display {
+  font-family: var(--font-brand);
+  font-weight: 750;
+  font-size: clamp(1.8rem, 2.9vw + 0.9rem, 3.3rem);
+  line-height: 1.08;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+
+.type-title {
+  font-family: var(--font-brand);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 0.8vw + 0.95rem, 1.55rem);
+  line-height: 1.18;
+  letter-spacing: -0.026em;
+}
+
+.type-lede {
+  font-size: clamp(1.05rem, 0.4vw + 0.98rem, 1.22rem);
+  line-height: 1.6;
+  letter-spacing: -0.011em;
+}
+
+/* Small label in the mono face: IDs, amounts, protocol names. */
+.type-code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: -0.01em;
+  font-feature-settings: "zero", "ss02";
+}
+
+/* Gold that reads as metal rather than a flat fill. */
+.text-molten {
+  background-image: linear-gradient(100deg, #FFE7A8 0%, var(--gold) 38%, #E08A1C 72%, #FFD27A 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ------------------------------------------------------------ surfaces */
+.shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+.shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+
+.shadow-lift {
+  box-shadow: var(--shadow-lift);
+}
+
+/* Card that lifts toward the pointer. Opt-in, for cards that are links. */
+.lift {
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+
+.lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Drafting grid behind stage visuals. */
+.grid-lines {
+  background-image:
+    linear-gradient(var(--stage-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--stage-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* The grid fades out towards the edges. The stage colour is painted over it, which is
+   cheaper to scroll than a CSS mask of this size. */
+.grid-lines-fade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 70% at 68% 45%, transparent, var(--stage));
+}
+
+.grid-lines-light {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Link underline that draws in from the left. */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1.5px;
+  transition: background-size var(--dur-slow) var(--ease-out), color var(--dur) var(--ease-out);
+}
+
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1.5px;
+}
+
+/* Gold call to action: the one loud button per screen. */
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #14110A;
+  font-weight: 650;
+  box-shadow: 0 0 0 1px rgba(20, 17, 10, 0.08), 0 14px 34px -14px rgba(242, 178, 51, 0.9);
+}
+
+.btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn-gold:hover {
+  background: var(--gold-bright);
+  box-shadow: 0 0 0 1px rgba(20, 17, 10, 0.08), 0 20px 44px -14px rgba(242, 178, 51, 1);
+}
+
+.btn-gold:hover::after {
+  animation: sheen 0.9s var(--ease-in-out);
+}
+
+.btn-gold:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------- dashboard cards */
+
+/* White controls keep dark text on a stage, where the accent is gold. */
+.stage .bg-white:hover,
+.stage select.bg-white {
+  color: var(--ink);
+}
+
+
+/* -------------------------------------------------------------- colour tones */
+/* One hue per kind of thing, so a dashboard is read by colour as well as by
+   label. Each tone carries a solid, a soft tint and a text colour that keeps
+   4.5:1 on the tint. Iron and gold stay the brand; these are the accents. */
+.tone-gold  { --tone: #D99A06; --tone-soft: #FFF1CC; --tone-ink: #7A4F00; }
+.tone-teal  { --tone: #0F9D8A; --tone-soft: #D2F9EF; --tone-ink: #0B5F56; }
+.tone-coral { --tone: #E5484D; --tone-soft: #FFE1DE; --tone-ink: #9F1F24; }
+.tone-plum  { --tone: #8E4EC6; --tone-soft: #EFE2FB; --tone-ink: #5B2A8C; }
+.tone-sky   { --tone: #0E8FC4; --tone-soft: #D6F0FB; --tone-ink: #0A5A7D; }
+.tone-lime  { --tone: #5C9A14; --tone-soft: #E6F6C8; --tone-ink: #3A6208; }
+
+/* A card washed in its tone, with a strip of the solid colour on top. */
+.tile-tone {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tone) 26%, white);
+  background:
+    radial-gradient(220px 140px at 100% 0%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 72%),
+    linear-gradient(150deg, var(--tone-soft), #FFFFFF 78%);
+}
+
+.tile-tone::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--tone), color-mix(in srgb, var(--tone) 40%, white));
+}
+
+.tone-chip { background: var(--tone-soft); color: var(--tone-ink); }
+.tone-solid { background: var(--tone); color: #FFFFFF; }
+.tone-text { color: var(--tone-ink); }
+.tone-border { border-color: color-mix(in srgb, var(--tone) 40%, white); }
+
+/* The line between two steps of an agent team; it flows while work passes along it. */
+.flow-link {
+  width: 2px;
+  background: var(--border);
+}
+
+.flow-link[data-state="done"] { background: var(--live); }
+
+.flow-link[data-state="running"] {
+  background: repeating-linear-gradient(180deg, var(--gold) 0 6px, transparent 6px 12px);
+  background-size: 2px 24px;
+  animation: flow-down 0.6s linear infinite;
+}
+
+@keyframes flow-down {
+  to { background-position: 0 24px; }
+}
+
+/* Picture panel on light surfaces. */
+.art-panel {
+  background:
+    radial-gradient(60% 55% at 50% 58%, rgba(242, 178, 51, 0.24), transparent 72%),
+    linear-gradient(160deg, #FFFFFF, #E9ECF2);
+}
+
+/* ------------------------------------------------------- account pages */
+.auth-stage {
+  background:
+    radial-gradient(46% 34% at 50% 78%, rgba(242, 178, 51, 0.34), transparent 72%),
+    radial-gradient(60% 40% at 0% 0%, rgba(61, 219, 184, 0.12), transparent 70%),
+    #0B0C10;
+}
+
+/* Lit floor rings under the robot; they travel outward. */
+.auth-floor {
+  position: absolute;
+  bottom: 5vh;
+  width: min(58vh, 80%);
+  height: 4.5rem;
+}
+.auth-floor::before,
+.auth-floor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  animation: auth-floor 3.6s linear infinite;
+}
+.auth-floor::after {
+  animation-delay: -1.8s;
+}
+@keyframes auth-floor {
+  from { transform: scale(0.3); opacity: 0.8; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+
+.auth-speech {
+  margin-bottom: 0.75rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: #FFFFFF;
+  padding: 0.65rem 1.1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0F1115;
+  animation: auth-speech 0.32s var(--ease-out) both;
+}
+@keyframes auth-speech {
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+.auth-pose {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.16s linear;
+}
+.auth-eyes {
+  transform: translate(calc(var(--ex, 0) * 38px), calc(var(--ey, 0) * 20px));
+  transition: transform 0.18s var(--ease-out);
+}
+.auth-blink {
+  transform-origin: 380px 235px;
+  animation: auth-blink 4.6s infinite;
+}
+@keyframes auth-blink {
+  0%, 95%, 100% { transform: none; }
+  97.5% { transform: scaleY(0.08); }
+}
+.auth-host-shake {
+  animation: auth-shake 0.45s var(--ease-out);
+}
+@keyframes auth-shake {
+  20%, 60% { transform: translateX(-10px); }
+  40%, 80% { transform: translateX(10px); }
+}
+
+/* ------------------------------------------------------------- motion */
+/* `backwards`, never `both`: a finished animation that still fills keeps each word
+   on a graphics layer of its own for as long as the page is open. */
+.word-rise {
+  animation: word-rise 0.62s var(--ease-out) backwards;
+}
+
+@keyframes word-rise {
+  from { transform: translate3d(0, 112%, 0); }
+  to { transform: none; }
+}
+
+/* Gold runs once through the last line of a headline, then the text rests.
+   Large text must not animate for ever: every step redraws all of it. */
+.text-sweep {
+  animation: text-sweep 1.6s var(--ease-out) 0.7s backwards;
+}
+
+@keyframes text-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+.animate-page-in {
+  animation: var(--animate-page-in);
+}
+
+.animate-float {
+  animation: var(--animate-float);
+}
+
+.animate-ring {
+  animation: var(--animate-ring);
+}
+
+.animate-dash {
+  stroke-dasharray: 4 6;
+  animation: var(--animate-dash);
+}
+
+.animate-marquee {
+  animation: var(--animate-marquee);
+}
+
+.animate-blink {
+  animation: var(--animate-blink);
+}
+
+.animate-orbit {
+  animation: var(--animate-orbit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .flow-link[data-state="running"],
+  .animate-page-in,
+  .animate-float,
+  .animate-ring,
+  .animate-dash,
+  .animate-marquee,
+  .animate-blink,
+  .animate-orbit,
+  .word-rise,
+  .text-sweep,
+  .auth-floor::before,
+  .auth-floor::after,
+  .auth-speech,
+  .auth-blink,
+  .auth-host-shake {
+    animation: none;
+  }
+
+  .lift:hover {
+    transform: none;
+  }
+
+  a, button, [role="button"], [role="tab"], [role="menuitem"], input, select, textarea, summary {
+    transition-duration: 1ms;
+  }
+
+  button:not(:disabled):active, [role="button"]:active, a[class*="rounded"]:active {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------- agent pictures */
+/* The tile takes the agent's own colour; the picture stands on a lit floor. */
+.portrait-tile {
+  background:
+    radial-gradient(75% 60% at 32% 22%, rgba(255, 255, 255, 0.75), transparent 70%),
+    linear-gradient(155deg, color-mix(in srgb, var(--portrait) 26%, white), color-mix(in srgb, var(--portrait) 72%, white));
+}
+
+/* ------------------------------------------------------------- page colour */
+/* Every area of the app has its own light. The banner carries it at full
+   strength and the canvas picks it up behind the first screen of content. */
+.area-dawn   { --area-a: #3B1E6D; --area-b: #C2410C; --area-c: #FFB938; --area-wash: #FFB46B; }
+.area-sky    { --area-a: #0B2A6B; --area-b: #0E74C4; --area-c: #5EE0FF; --area-wash: #6CB8FF; }
+.area-teal   { --area-a: #06363A; --area-b: #0B7D70; --area-c: #6DF2CF; --area-wash: #5FDCC0; }
+.area-gold   { --area-a: #4A2503; --area-b: #A85B06; --area-c: #FFD25E; --area-wash: #FFC94D; }
+.area-plum   { --area-a: #2B1259; --area-b: #7A35B8; --area-c: #F0A6FF; --area-wash: #C79BFF; }
+.area-coral  { --area-a: #4C1027; --area-b: #B62B45; --area-c: #FFB199; --area-wash: #FF9C94; }
+.area-indigo { --area-a: #14164F; --area-b: #3F46C9; --area-c: #9FC2FF; --area-wash: #98A4FF; }
+.area-lime   { --area-a: #17360D; --area-b: #3D7A12; --area-c: #D6F77A; --area-wash: #B2E05C; }
+
+.hero-panel {
+  background:
+    radial-gradient(360px 260px at 86% 62%, color-mix(in srgb, var(--area-c, #F2B233) 62%, transparent), transparent 72%),
+    radial-gradient(620px 340px at 70% 120%, color-mix(in srgb, var(--area-b, #A85B06) 90%, transparent), transparent 72%),
+    linear-gradient(112deg, var(--area-a, #0B0C10) 0%, color-mix(in srgb, var(--area-a, #0B0C10) 55%, var(--area-b, #1B1A17)) 62%, var(--area-b, #1B1A17) 100%);
+}
+
+.app-canvas {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--area-wash, #FFB46B) 34%, var(--bg)) 0, color-mix(in srgb, var(--area-wash, #FFB46B) 13%, var(--bg)) 460px, color-mix(in srgb, var(--area-wash, #FFB46B) 5%, var(--bg)) 980px),
+    var(--bg);
+}
+
+/* The sidebar: night over the square instead of flat black. */
+.sidebar-night {
+  background:
+    radial-gradient(420px 320px at 0% 100%, rgba(194, 65, 12, 0.34), transparent 72%),
+    radial-gradient(360px 300px at 100% 0%, rgba(63, 70, 201, 0.34), transparent 72%),
+    linear-gradient(180deg, #0D1030, #14102B 60%, #1D0F20);
+}
+
+/* -------------------------------------------------------------- start page */
+/* A marigold morning. The name is aubergine ink, the work is white paper. */
+.start-sky {
+  background: linear-gradient(180deg, #FFC62E 0%, #FFB02E 34%, #FF8A3D 62%, #F4553F 88%, #C22F56 100%);
+}
+
+.start-sun {
+  left: 50%;
+  top: 30%;
+  width: min(120vw, 1080px);
+  aspect-ratio: 1;
+  translate: -50% -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 222, 0.95) 0 18%, rgba(255, 233, 150, 0.6) 42%, transparent 70%);
+}
+
+/* The lower part falls into shade, so the words and the button stay readable. */
+.start-floor {
+  background: linear-gradient(180deg, transparent, rgba(58, 14, 62, 0.7) 40%, rgba(43, 11, 54, 0.95));
+}
+
+.start-name {
+  font-family: var(--font-brand);
+  font-weight: 860;
+  font-size: clamp(3rem, 14.6vw, 16rem);
+  line-height: 1.02;
+  letter-spacing: -0.06em;
+  color: #34103F;
+  white-space: nowrap;
+}
+
+/* Agent posters: each agent stands on its own colour. */
+.agent-poster {
+  background: linear-gradient(160deg, color-mix(in oklab, var(--tone) 78%, white), var(--tone));
+  transition: box-shadow 0.35s, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.agent-poster:hover {
+  box-shadow: 0 24px 44px -18px color-mix(in oklab, var(--tone) 75%, #34103f);
+}
+.agent-poster-disc {
+  position: absolute;
+  left: 50%;
+  bottom: -34%;
+  width: 19rem;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--tone) 35%, white);
+  transition: scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.agent-poster:hover .agent-poster-disc {
+  scale: 1.22;
+}
+.agent-poster-run {
+  background: var(--tone-ink);
+  color: #fff;
+  transition: filter 0.2s;
+}
+.agent-poster-run:hover {
+  filter: brightness(1.25);
+}

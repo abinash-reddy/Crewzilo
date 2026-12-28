@@ -1,0 +1,52 @@
+{
+  "name": "@agentforge/backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AgentForge Backend API Server (Node.js + Express + TypeScript)",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "worker": "tsx src/worker.ts",
+    "worker:watch": "tsx watch src/worker.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "start": "node dist/server.js",
+    "start:worker": "node dist/worker.js",
+    "migrate": "tsx src/db/migrate.ts",
+    "seed": "tsx src/db/seed.ts",
+    "seed:agents": "tsx src/db/seed-agents.ts",
+    "cleanup:fixtures": "tsx src/db/cleanup-test-fixtures.ts",
+    "db:audit": "tsx src/db/audit-data.ts",
+    "queue:status": "tsx src/db/queue-status.ts",
+    "test:db:setup": "tsx src/db/setup-test-db.ts",
+    "pretest": "npm run test:db:setup",
+    "test": "tsx --import ./tests/setup.ts --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.5.1",
+    "@scure/base": "^2.5.1",
+    "argon2": "^0.45.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "ioredis": "^5.6.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.14.1",
+    "pino": "^9.6.0",
+    "pino-http": "^10.4.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^22.13.10",
+    "@types/pg": "^8.11.11",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

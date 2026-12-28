@@ -1,0 +1,78 @@
+# Render Blueprint: the API, worker and engine in one free web service, with a
+# free PostgreSQL and a free Key Value (Redis). See docs/DEPLOYMENT.md.
+databases:
+  - name: crewzilo-db
+    plan: free
+    databaseName: crewzilo
+    user: crewzilo
+
+services:
+  - type: keyvalue
+    name: crewzilo-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+  - type: web
+    name: crewzilo-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      # Asked for once, when the Blueprint is created. Never stored in this file.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # Made by Render.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: ENGINE_INTERNAL_TOKEN
+        generateValue: true
+      - key: AI_CREDENTIAL_ENCRYPTION_KEY
+        generateValue: true
+      - key: RECEIPT_SIGNING_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: crewzilo-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: crewzilo-redis
+          property: connectionString
+      # Settings.
+      - key: PORT
+        value: "4000"
+      - key: CORS_ORIGIN
+        value: https://crewzilo.vercel.app
+      - key: TRUST_PROXY_HOPS
+        value: "2"
+      - key: DB_CONNECT_TIMEOUT_MS
+        value: "10000"
+      # A classroom or an office shares one address, so the per-address limits are roomy.
+      - key: RATE_LIMIT_MAX
+        value: "3000"
+      - key: AUTH_RATE_LIMIT_MAX
+        value: "100"
+      - key: GUEST_RUNS_PER_DAY
+        value: "40"
+      - key: AI_FALLBACK_PROVIDER
+        value: gemini
+      - key: AI_FALLBACK_MODEL
+        value: gemini-3.5-flash-lite
+      - key: AI_SECOND_FALLBACK_PROVIDER
+        value: groq
+      - key: AI_SECOND_FALLBACK_MODEL
+        value: openai/gpt-oss-120b
+      # Cardano test network only. The address is public: buyers see it when they pay.
+      - key: CARDANO_NETWORK
+        value: preprod
+      - key: PLATFORM_CARDANO_ADDRESS
+        value: addr_test1qr3xgegjpp9eye0ew5y0saz0695a5vqh7zs5cjg6lweckr2lpxd0sldgpvl0qw38ckqdtsl45k0xhzn24fedlcns57ssjafxkq
+      # Practice payments and test credits, both labelled as such. Remove for real money.
+      - key: CARDANO_ALLOW_SIMULATION
+        value: "true"
+      - key: ALLOW_TEST_CREDITS
+        value: "true"

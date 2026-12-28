@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!backend/package.json
+!backend/package-lock.json
+!backend/tsconfig.json
+!backend/src
+!ai-engine/requirements.txt
+!ai-engine/app
+!infrastructure/database
+!scripts/start-hosted.mjs
+**/__pycache__
+**/.env*
