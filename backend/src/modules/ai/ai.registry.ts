@@ -105,5 +105,7 @@ export function resolveModelId(provider: AiProvider, model: string): string | nu
   if (known) return known.id
   const native = model.trim()
   if (provider === 'nvidia' || provider === 'openrouter') return SLASH_ID.test(native) ? native : null
+  // Groq uses both forms: 'openai/gpt-oss-120b' and 'allam-2-7b'.
+  if (provider === 'groq') return SLASH_ID.test(native) || NATIVE_ID.test(native) ? native : null
   return NATIVE_ID.test(native) ? native : null
 }

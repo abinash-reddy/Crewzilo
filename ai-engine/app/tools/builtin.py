@@ -327,6 +327,83 @@ def stock_plan(args: dict[str, Any], now: Callable[[], datetime] = _utc_now) -> 
 
 
 # ---------------------------------------------------------------------------
+# Invoice check
+# ---------------------------------------------------------------------------
+
+MAX_INVOICE_LINES = 100
+_GSTIN = re.compile(r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]")
+
+
+def _paise(amount: Fraction) -> Fraction:
+    """Rounds to 0.01, halves up, as invoices do."""
+    return Fraction(math.floor(amount * 100 + Fraction(1, 2)), 100)
+
+
+def _compare(correct: Fraction, stated: Any, name: str) -> dict[str, Any]:
+    if stated is None:
+        return {"stated": None, "correct": float(correct), "ok": None}
+    said = _money(stated, name)
+    return {"stated": float(said), "correct": float(correct), "ok": said == correct}
+
+
+def _tax_rate(raw: Any) -> Fraction:
+    rate = _money(raw, "taxRate")
+    if rate > 100:
+        raise BuiltinToolError("'taxRate' is a percentage, at most 100")
+    return rate
+
+
+def invoice_check(args: dict[str, Any]) -> dict[str, Any]:
+    """Recalculates an invoice: every line, the subtotal, the GST split and the grand total."""
+    _only(args, {"lines", "taxRate", "supplierState", "buyerState", "statedSubtotal", "statedTax", "statedTotal", "gstin"})
+    lines = args.get("lines")
+    if not isinstance(lines, list) or not 1 <= len(lines) <= MAX_INVOICE_LINES:
+        raise BuiltinToolError(f"'lines' must list 1 to {MAX_INVOICE_LINES} invoice lines")
+    states = [args.get("supplierState"), args.get("buyerState")]
+    for state in states:
+        if state is not None and not isinstance(state, str):
+            raise BuiltinToolError("'supplierState' and 'buyerState' must be text")
+    known = [s.strip().casefold() for s in states if s and s.strip()]
+    same_state = known[0] == known[1] if len(known) == 2 else None
+
+    rows = []
+    subtotal = Fraction(0)
+    taxable: dict[Fraction, Fraction] = {}
+    for line in lines:
+        if not isinstance(line, dict) or not isinstance(line.get("name"), str) or not line["name"].strip():
+            raise BuiltinToolError("Each line needs 'name', 'quantity' and 'rate'")
+        _only(line, {"name", "quantity", "rate", "stated", "taxRate"})
+        quantity, price = _money(line.get("quantity"), "quantity"), _money(line.get("rate"), "rate")
+        amount = _paise(quantity * price)
+        subtotal += amount
+        rate = _tax_rate(line.get("taxRate", args.get("taxRate", 0)))
+        taxable[rate] = taxable.get(rate, Fraction(0)) + amount
+        rows.append({
+            "name": line["name"].strip(), "quantity": float(quantity), "rate": float(price),
+            # -1 is how the model says that no line total is written.
+            **_compare(amount, None if line.get("stated") == -1 else line.get("stated"), "stated"),
+        })
+
+    result: dict[str, Any] = {"lines": rows, "subtotal": _compare(subtotal, args.get("statedSubtotal"), "statedSubtotal")}
+    if same_state:
+        half = sum((_paise(amount * rate / 200) for rate, amount in taxable.items()), Fraction(0))
+        tax = half * 2
+        split = {"cgst": float(half), "sgst": float(half)}
+    else:
+        tax = sum((_paise(amount * rate / 100) for rate, amount in taxable.items()), Fraction(0))
+        split = {"igst": float(tax)} if same_state is False else {"note": "Both states are needed to split the tax"}
+    result["tax"] = {**_compare(tax, args.get("statedTax"), "statedTax"), **split}
+    result["grandTotal"] = _compare(subtotal + tax, args.get("statedTotal"), "statedTotal")
+    if args.get("gstin") is not None:
+        if not isinstance(args["gstin"], str):
+            raise BuiltinToolError("'gstin' must be text")
+        result["gstinFormatOk"] = bool(_GSTIN.fullmatch(args["gstin"].strip().upper()))
+    checks = [*rows, result["subtotal"], result["tax"], result["grandTotal"]]
+    result["everythingCorrect"] = all(c["ok"] is not False for c in checks)
+    return result
+
+
+# ---------------------------------------------------------------------------
 # HTML to readable text (used by the web page reader)
 # ---------------------------------------------------------------------------
 

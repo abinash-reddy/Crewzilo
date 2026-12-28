@@ -44,15 +44,15 @@ export const BUSINESS_AGENTS: BusinessAgentSpec[] = [
     iconName: 'file-spreadsheet',
     shortDescription: 'Checks invoice maths and GST (CGST/SGST/IGST) line by line and flags every mismatch.',
     fullDescription:
-      'InvoiceCheck verifies every line item, subtotal, GST split (intra-state CGST+SGST vs inter-state IGST), and 15-character GSTIN format. It uses the calculator tool for every number and never gives tax or legal advice.',
+      'InvoiceCheck verifies every line item, subtotal, GST split (intra-state CGST+SGST vs inter-state IGST), and 15-character GSTIN format. It uses an exact invoice checking tool for every number and never gives tax or legal advice.',
     systemPrompt:
-      'You are InvoiceCheck. Never do arithmetic in your head—always call the calculator tool for every line total, tax, and grand total. Output a Markdown table: Line | Qty × Rate | Stated | Recalculated | OK?. Then include Tax Summary (intra-state CGST+SGST half rate each; inter-state IGST), GSTIN 15-char format check, a verdict (e.g. "2 issues found"), and corrected totals. Only check arithmetic and format; give no tax or legal advice.',
+      'You are InvoiceCheck. Never do arithmetic in your head—call the invoice_check tool once with every line, the tax rate, both states and the stated totals, and copy its numbers. Output a Markdown table: Line | Qty × Rate | Stated | Recalculated | OK?. Then include Tax Summary (intra-state CGST+SGST half rate each; inter-state IGST), GSTIN 15-char format check, a verdict (e.g. "2 issues found"), and corrected totals. Only check arithmetic and format; give no tax or legal advice.',
     inputFields: [
       { key: 'invoice', label: 'Invoice text (or upload PDF/CSV, max 5 MB)', type: 'textarea', required: true, placeholder: 'Paste line items, rates, stated totals, GSTIN...' },
       { key: 'supplierState', label: 'Supplier state', type: 'text', required: true, placeholder: 'e.g. Karnataka' },
       { key: 'buyerState', label: 'Buyer state', type: 'text', required: true, placeholder: 'e.g. Karnataka' },
     ],
-    tools: ['calculator', 'file_reader'],
+    tools: ['invoice_check', 'file_reader'],
     defaultProvider: 'gemini',
     defaultModel: 'gemini-2.5-flash',
     pricePerRunAda: 1,

@@ -450,6 +450,15 @@ test('router: rejects unsupported or unknown models instead of switching', async
     assert.deepEqual([two.fallback?.model, two.secondFallback?.model], ['gemini-2.5-flash', 'gemini-uncurated-x'])
     Object.assign(env, { AI_SECOND_FALLBACK_MODEL: 'gemini-2.5-flash' })
     assert.equal(routerMod.routeModel(claude).secondFallback, null)
+
+    // Groq model ids carry a slash; the backup must not be dropped because of it.
+    const withGroq = structuredClone(CATALOG) as any
+    withGroq.providers.groq = { ...withGroq.providers.gemini, models: [{ id: 'openai/gpt-oss-120b' }] }
+    Object.assign(env, { AI_SECOND_FALLBACK_PROVIDER: 'groq', AI_SECOND_FALLBACK_MODEL: 'openai/gpt-oss-120b' })
+    assert.deepEqual(routerMod.routeModel({ ...claude, catalog: withGroq, toolCount: 1 }).secondFallback, {
+      provider: 'groq',
+      model: 'openai/gpt-oss-120b',
+    })
   } finally {
     Object.assign(env, { AI_SECOND_FALLBACK_PROVIDER: '', AI_SECOND_FALLBACK_MODEL: '' })
   }

@@ -19,12 +19,13 @@ a tool the engine does not have.
 | `unit_convert` | Unit converter | Length, mass, volume, area, time, speed, data size, temperature | no |
 | `split_bill` | Bill splitter | Each person's share of a bill, with items only some had, tax and tip; the shares always add up to the total | no |
 | `stock_plan` | Stock planner | Days of stock left, order quantity and last safe order date per item, most urgent first | no |
+| `invoice_check` | Invoice checker | Every line, the subtotal, CGST and SGST or IGST and the grand total, compared with the stated amounts; GSTIN format | no |
 | `read_web_page` | Web page reader | GET one public page, return its title and readable text (max 20,000 characters) | no |
 | `web_search` | Web search | Tavily or Serper search | `TAVILY_API_KEY` or `SERPER_API_KEY` in `ai-engine/.env` |
 | `http_request` | Public API call | GET or POST to a public address | no |
 | `json_transform`, `file_reader` | | Registered, not offered in the studio | no |
 
-`date_time`, `text_stats`, `unit_convert`, `split_bill` and `stock_plan` are pure functions in
+`date_time`, `text_stats`, `unit_convert`, `split_bill`, `stock_plan` and `invoice_check` are pure functions in
 `ai-engine/app/tools/builtin.py`. `date_time` takes a UTC offset such as
 `+05:30` instead of a time-zone name, because the engine does not ship a
 time-zone database.
@@ -105,7 +106,8 @@ with `read_web_page`, and PostCraft uses `text_stats`.
 
 SplitBill uses `split_bill` because chained calculator calls gave wrong shares
 in repeated real runs. StockKeeper uses `stock_plan` for the same
-reason: order dates came out later than was safe. Prefer one exact tool over a
+reason: order dates came out later than was safe. InvoiceCheck uses `invoice_check`: with the calculator it once
+stated a wrong tax split and once a wrong grand total. Prefer one exact tool over a
 long chain of sums.
 
 ## Tests

@@ -115,7 +115,7 @@ publicRouter.post('/agents/:slug/try', async (req: Request, res: Response, next:
       [agent.id]
     )
     // Only pass tools registered in ai-engine and safe for guest runs
-    const safeToolKeys = new Set(['calculator', 'json_transform', 'file_reader', 'date_time', 'text_stats', 'unit_convert', 'split_bill', 'stock_plan'])
+    const safeToolKeys = new Set(['calculator', 'json_transform', 'file_reader', 'date_time', 'text_stats', 'unit_convert', 'split_bill', 'stock_plan', 'invoice_check'])
     const tools = toolsRes.rows
       .filter((t) => safeToolKeys.has(t.tool_key))
       .map((t) => ({ toolKey: t.tool_key }))

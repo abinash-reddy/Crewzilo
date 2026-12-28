@@ -113,6 +113,15 @@ export const DEFAULT_TOOLS: ToolIntegrationItem[] = [
     enabled: false,
   },
   {
+    id: 'invoice_check',
+    name: 'Invoice checker',
+    description: 'Recalculates every line, the GST split and the total, and compares them with the invoice.',
+    example: '3 hubs at ₹850, stated ₹2,700, GST 18%.',
+    iconName: 'calculator',
+    tone: 'lime',
+    enabled: false,
+  },
+  {
     id: 'read_web_page',
     name: 'Web page reader',
     description: 'Opens a public web page by its address and reads the text on it.',

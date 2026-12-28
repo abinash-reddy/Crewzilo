@@ -59,7 +59,10 @@ def resolve_model(provider: str, variant: str) -> str:
     if mapped:
         return mapped
     native = variant.strip()
-    if (key in ("nvidia", "openrouter") and NVIDIA_ID.match(native)) or (key not in ("nvidia", "openrouter") and NATIVE_ID.match(native)):
+    # Groq uses both forms: 'openai/gpt-oss-120b' and 'allam-2-7b'.
+    slash = key in ("nvidia", "openrouter", "groq") and NVIDIA_ID.match(native)
+    plain = key not in ("nvidia", "openrouter") and NATIVE_ID.match(native)
+    if slash or plain:
         return native
     raise ProviderError("MODEL_NOT_AVAILABLE", f"Model '{variant}' is not available for {LABELS[key]}")
 

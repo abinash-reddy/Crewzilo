@@ -439,6 +439,46 @@ REGISTRY: dict[str, ToolDefinition] = {
         max_output_chars=8_000,
         handler=_builtin(builtin.stock_plan),
     ),
+    "invoice_check": ToolDefinition(
+        key="invoice_check",
+        name="Invoice checker",
+        description=(
+            "Recalculate a whole invoice at once: every line, the subtotal, the GST split (CGST and SGST in one state, "
+            "IGST between states) and the grand total, and compare them with the stated amounts. "
+            "Call it once with all lines. Leave out stated amounts the invoice does not show."
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "lines": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {"type": "string", "maxLength": 120},
+                            "quantity": {"type": "number"},
+                            "rate": {"type": "number", "description": "Price of one."},
+                            "stated": {"type": "number", "description": "The line total exactly as written on the invoice, even if it is wrong. -1 if none is written."},
+                            "taxRate": {"type": "number", "description": "Percent, only if this line differs."},
+                        },
+                        "required": ["name", "quantity", "rate", "stated"],
+                    },
+                },
+                "taxRate": {"type": "number", "description": "Total GST in percent, such as 18."},
+                "supplierState": {"type": "string", "maxLength": 60},
+                "buyerState": {"type": "string", "maxLength": 60},
+                "statedSubtotal": {"type": "number"},
+                "statedTax": {"type": "number", "description": "All tax together."},
+                "statedTotal": {"type": "number"},
+                "gstin": {"type": "string", "maxLength": 20},
+            },
+            "required": ["lines"],
+            "additionalProperties": False,
+        },
+        timeout_s=2.0,
+        max_output_chars=16_000,
+        handler=_builtin(builtin.invoice_check),
+    ),
     "read_web_page": ToolDefinition(
         key="read_web_page",
         name="Web page reader",

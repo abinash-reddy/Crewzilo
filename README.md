@@ -1,202 +1,253 @@
-# Crewzilo — AI Agent Marketplace & Pay-Per-Run Control Center
+# Crewzilo
 
-**Crewzilo** is a full-stack AI agent marketplace, visual workflow automation studio, and pay-per-run execution platform powered by multi-provider AI, an integer double-entry ledger, Razorpay (test mode), and Cardano **C402** (`x402 v2` on `cardano:preprod`).
+**A marketplace of AI agents for small businesses, students and startups. Each agent does one job, and you pay only when it runs.**
 
-Visitors can browse and **run live guest demos** of the published business agents without signing in. Signed-in users run agents with logged steps and receipts, teams collaborate with role-based access control (RBAC), developers build/version/publish/monetize agents, and admins manage providers, credits, disputes, payouts, and ledger reconciliation.
+[![Tests](https://github.com/abinash-reddy/Crewzilo/actions/workflows/ci.yml/badge.svg)](https://github.com/abinash-reddy/Crewzilo/actions/workflows/ci.yml)
 
----
+**Website: [crewzilo.vercel.app](https://crewzilo.vercel.app)**
 
-## Core Business Agents (`Crewzilo Labs`)
+![Crewzilo at a glance: say what you do, pick an agent, pay for one run, get the answer](docs/images/overview.png)
 
-22 agents are seeded idempotently under `Crewzilo Labs`; these are the first six (the full list is in `docs/AGENT_TOOLS_AND_READY_MADE.md`) (`status = published`, `visibility = public`, `is_test = false`). Each has its own distinct accent color across cards, headers, canvas nodes, and charts.
+**On this page:** [What it does](#what-it-does) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [The agents](#the-22-agents) · [What works today](#what-works-today) · [Run it yourself](#run-it-on-your-computer) · [Tech stack](#tech-stack)
 
-| Agent | Category | Accent | Tools | Purpose |
-|---|---|---|---|---|
-| **InvoiceCheck** | Finance | Amber (`#B45309`) | `calculator` | Checks invoice maths and Indian GST (`CGST`/`SGST` vs `IGST`) line by line, validates 15-character GSTIN format, and flags mismatches. |
-| **ReplyDesk** | Support | Cyan (`#0E7490`) | none | Drafts on-brand customer replies strictly from your FAQ/policies with Intent · Sentiment · Urgency tags and a human-escalation flag. |
-| **LeadScout** | Sales | Violet (`#6D28D9`) | `read_web_page` | Researches companies (never private individuals), scores ICP fit `0–100`, lists 3 talking points, and drafts a ≤120-word outreach email. |
-| **MeetingMinutes** | Operations | Green (`#15803D`) | none | Turns transcripts into a 5-line summary, decisions, a quoted action-item table (`Unassigned` when unnamed), and open questions. |
-| **ReviewPulse** | Product | Rose (`#BE123C`) | `calculator` | Analyses customer reviews for exact sentiment percentages, top 5 quoted themes, top 3 fixes, and a Markdown summary table. |
-| **PostCraft** | Marketing | Fuchsia (`#A21CAF`) | `text_stats` | Generates an original 7-day LinkedIn/Instagram/X content calendar plus 3 short-video script outlines. |
+## What it does
 
----
+A small shop has invoices to check, customers to answer and posts to write. Crewzilo offers a ready AI agent for each of those jobs.
 
-## Architecture Overview
+1. **Describe your business** in your own words, and Crewzilo suggests agents that fit. You can also browse the marketplace.
+2. **Pick an agent.** Its page shows what it does, which tools it may use and what one run costs.
+3. **Pay for one run** with credits, or with Cardano on its test network. Six agents are free.
+4. **Watch it work and take the answer.** Every step, every tool and every charge is shown.
+
+You can also build your own agent, or join several agents into a team where each one passes its work to the next.
+
+## Screenshots
+
+### The website
+
+These three pictures were taken from the deployed website.
+
+| Start page in 3D | Home page |
+|---|---|
+| ![3D start page with a crew of robots](docs/images/start.jpg) | ![Home page](docs/images/home.jpg) |
+
+![Answers that agents have really produced](docs/images/our-work.jpg)
+
+*"Work our agents have finished": real answers to example tasks.*
+
+### An agent at work
+
+InvoiceCheck was given an invoice with a mistake in it. It found the wrong line (3 × 850 is 2,550, not 2,700) and corrected the GST and the total.
+
+![InvoiceCheck finds the wrong line and corrects the totals](docs/images/run.jpg)
+
+| Choose an agent in the marketplace | Pay for one run |
+|---|---|
+| ![Marketplace](docs/images/marketplace.jpg) | ![Payment window](docs/images/pay.jpg) |
+| **Describe your business and get suggestions** | **Copy a ready-made agent or team** |
+| ![Business advisor](docs/images/advisor.jpg) | ![Ready-made agents](docs/images/library.jpg) |
+
+### Your workspace
+
+| Dashboard | Wallet |
+|---|---|
+| ![Dashboard](docs/images/dashboard.jpg) | ![Wallet](docs/images/wallet.jpg) |
+| **Build your own agent** | **Run a team of agents** |
+| ![Agent studio](docs/images/studio.jpg) | ![Agent team that has finished its work](docs/images/team.jpg) |
+
+### On a phone
+
+<p>
+  <img src="docs/images/m-start.jpg" width="30%" alt="Start page on a phone">
+  <img src="docs/images/m-market.jpg" width="30%" alt="Marketplace on a phone">
+  <img src="docs/images/m-agent.jpg" width="30%" alt="Agent page on a phone">
+</p>
+
+## How it works
+
+### One run, from the task to the answer
+
+![Flowchart of one agent run](docs/images/how-it-works.png)
+
+The AI decides **what** to do. Exact tools do the **sums**. For example, InvoiceCheck reads the invoice with an AI model, but ordinary code works out every total, so the figures are not guesses.
+
+### How a payment is handled
+
+```mermaid
+flowchart TD
+    A[Press Run] --> B{Is the agent free?}
+    B -- Yes --> F[Agent runs]
+    B -- No --> C[Payment window shows the price]
+    C --> D[Pay with credits]
+    C --> E[Pay with Cardano<br/>test network]
+    D --> D2[Credits are held]
+    E --> E2[Payment is checked<br/>and a signed receipt is made]
+    D2 --> F
+    E2 --> F
+    F --> G{Did the run finish?}
+    G -- Yes --> H[Payment is settled<br/>answer is delivered]
+    G -- No, paid with credits --> I[Held credits are returned]
+```
+
+### How an agent team works
+
+This is the ready-made team "Web page to social post" from the screenshot above.
 
 ```mermaid
 flowchart LR
-    Web["Frontend\nReact + Vite (:5173)"] -->|"REST + SSE\n/api/v1/*"| API["Backend API\nExpress + TS (:4000)"]
-    Web -->|"/.well-known/*\n(dev proxy)"| API
-    API --> PG[("PostgreSQL 16\n(:5432)")]
-    API --> Redis[("Redis 7\n(:6379)")]
-    Redis --> Worker["Execution Worker\n(backend/src/worker.ts)"]
-    Worker -->|"Internal HTTP\nX-Engine-Token"| Engine["AI Engine\nFastAPI (:8000)"]
-    API -->|"Guest try endpoint"| Engine
-    Engine --> LLM["AI Providers\nGemini / Groq / OpenRouter\nOpenAI / Anthropic / NVIDIA"]
-    API --> Chain["Cardano Preprod\nKoios (primary)\nDemeter (fallback)"]
-    API --> RZP["Razorpay\n(Test Mode)"]
+    T[Web address] --> A[Page Reader<br/>reads the page] --> B[Post Writer<br/>writes a post] --> R[Finished post]
 ```
 
----
+Each step is a real agent run with its own record. A team can use your own agents and agents from the marketplace.
 
-## Technology Stack
+### How the system is built
 
-### Frontend (`src/`)
-- **Framework:** React `^19.3.1`, TypeScript `~7.0.2`, Vite `^8.4.3`
-- **Routing:** React Router DOM `^7.18.7` (with route-level `React.lazy` code splitting)
-- **Styling & Design System:** Tailwind CSS `^4.3.5` (`@tailwindcss/vite`), `clsx`, `tailwind-merge`, `class-variance-authority`
-  - **Palette (tokens in `src/index.css`):** Porcelain (`#F3F4F7`), Surface (`#FFFFFF`), Border (`#DDE0E7`), Iron primary and ink (`#0F1115`), Gold for money and the brand spark (`#F2B233`), Signal for running things (`#3DDBB8`), Live Teal (`#0F766E`), Warn Amber (`#B45309`), Danger Red (`#B91C1C`). Dark "stage" surfaces re-point the primary tokens to gold.
-  - **Typography:** `Unbounded Variable` (display), `Hanken Grotesk Variable` (body), `Geist Mono Variable` (code, IDs, money)
-- **State & Data Fetching:** TanStack Query `^5.108.9` (server state), Zustand `^5.1.0` (UI/auth state; access token stored strictly in memory)
-- **Workflow Canvas:** React Flow (`@xyflow/react ^13.1.0`)
-- **Charts & Animation:** Recharts `^3.11.3`, Motion for React (`motion ^15.0.2`), Lucide React (`^1.91.0`)
-- **Validation:** Zod `^4.6.7`
-- **Linting & E2E:** `oxlint ^1.97.0`, Playwright `^1.66.0`
-
-### Backend API & Worker (`backend/`)
-- **Runtime & Framework:** Node.js, Express `^4.21.2`, TypeScript `^5.8.2`, `tsx ^4.19.3`
-- **Database & Cache:** PostgreSQL (`pg ^8.14.1`) with **21 ordered additive SQL migrations** (`0001`–`0021`), Redis (`ioredis ^5.6.0`)
-- **Auth & Security:** `argon2 ^0.45.3` (password hashing), `jsonwebtoken ^9.0.3` (short-lived access tokens + rotating refresh cookies), `cookie-parser ^1.4.7`, `cors ^2.8.5`, `helmet ^8.1.0`, `express-rate-limit ^7.5.0`, AES-256-GCM encryption for stored BYOK/OAuth/MCP secrets, HMAC-SHA256 webhook verification, Ed25519 receipt signing (`node:crypto`)
-- **Validation & Logging:** `zod ^3.24.2`, `pino ^9.6.0`, `pino-http ^10.4.0`, `dotenv ^16.4.7`
-
-### AI Execution Engine (`ai-engine/`)
-- **Framework:** Python 3.11+, FastAPI `0.115.12`, Uvicorn `0.34.0`
-- **Schemas & Config:** Pydantic `2.10.6`, `pydantic-settings 2.8.1`, `python-dotenv 1.0.1`
-- **HTTP & Queue:** `httpx 0.28.1`, `redis 5.2.1`
-- **AI Providers:** Gemini (default free tier), Groq (OpenAI-compatible), OpenRouter (`:free` models), OpenAI (BYOK only), Anthropic (BYOK only), NVIDIA
-- **Built-in Safe Tools:** `calculator` (safe math parser, no `eval`), `json_transform`, `http_request` (SSRF-safe with pre/post-DNS private IP blocking, domain allowlist, 10s timeout, 1 MB cap), `file_reader` (5 MB limit, TXT/CSV/VTT/MD/PDF/DOCX), `web_search` (free-tier Tavily/Serper via env)
-
-### Payments, Ledger & Blockchain
-- **Ledger:** Integer-only double-entry accounting (**INR in paise**, **ADA in lovelace** — never floats). Every transaction enforces `SUM(amount_minor) = 0`.
-- **Razorpay (Test Mode):** Server-side order creation, HMAC-SHA256 verification, and idempotent `payment.captured` webhook crediting.
-- **Cardano (`preprod`):** `ChainProvider` abstraction using **Koios** (primary) and **Demeter** (fallback). **No Blockfrost.**
-- **C402 Protocol (`x402 v2`):** HTTP `402 Payment Required` challenge (`scheme: "exact"`, `network: "cardano:preprod"`), single-use nonce & `tx_hash` replay protection, **Ed25519-signed usage receipts**, public JWKS at `GET /.well-known/agentforge-receipts.json`, and `POST /api/v1/receipts/verify`.
-- **Escrow Scaffold:** Aiken smart contract validator at `contracts/validators/escrow.ak` (`EscrowDatum`, `Release`, `Refund`) for preprod (see `docs/decisions/escrow.md`). Mainnet requires an independent audit.
-
-### Infrastructure & CI/CD
-- **Containers:** `docker-compose.yml` (dev: PostgreSQL 16 + Redis 7 + services), `docker-compose.prod.yml` (Caddy 2 TLS reverse proxy + API + worker + AI engine + Redis)
-- **Deployment:** Vercel and Render, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
-- **CI:** `.github/workflows/ci.yml` (GitHub Actions for Web, Backend, and AI Engine)
-- **Load Testing:** `tests/load/k6-smoke.js`
-
----
-
-## Repository Structure
-
-```text
-CloudForgeAI/
-├── src/                        # React + Vite + TypeScript frontend
-│   ├── components/landing/     # Landing page (Hero, WorkGallery, AgentPreview, Pricing, etc.)
-│   ├── components/marketplace/ # Agent posters, filters and search
-│   ├── components/developer/   # Shared AppShell, Sidebar (RBAC-aware), Navigation
-│   ├── components/ui/          # Design system primitives (ds.tsx, MarkdownOutput.tsx, etc.)
-│   ├── features/               # Domain features (agents, executions, workflows, wallet, payments, admin, auth, etc.)
-│   ├── lib/                    # agentColors.ts, categoryColors.ts, theme.tsx, utils.ts
-│   └── pages/                  # Route pages (Landing, Marketplace, Home, Admin, Legal, PublisherProfile)
-├── backend/                    # Node.js + Express + TypeScript API & execution worker
-│   ├── src/config/             # env.ts (Zod), database.ts, redis.ts, logger.ts, databaseSafety.ts
-│   ├── src/db/                 # migrate.ts, seed.ts, seed-agents.ts, cleanup-test-fixtures.ts, setup-test-db.ts
-│   ├── src/modules/            # auth, users, teams, workspaces, agents, ai, executions, workflows,
-│   │                           # api-keys, integrations, ledger, wallet, payments, cardano, c402,
-│   │                           # payouts, notifications, admin, public, platform (analytics/earnings/
-│   │                           # transactions/billing/security/deployments/monitoring)
-│   └── tests/                  # Integration & unit tests (isolated agentforge_test DB)
-├── ai-engine/                  # Isolated Python FastAPI AI execution engine
-│   ├── app/providers/          # Gemini, Groq, OpenRouter, OpenAI, Anthropic, NVIDIA adapters
-│   ├── app/tools/              # calculator, json_transform, http_request, file_reader, web_search
-│   └── tests/                  # pytest suite (65 tests)
-├── contracts/validators/       # Aiken escrow validator scaffold (escrow.ak)
-├── infrastructure/
-│   ├── database/migrations/    # 21 ordered additive SQL migrations (0001–0021)
-│   └── docker/Caddyfile        # Production reverse proxy config
-├── scripts/                    # check.mjs, smoke-providers.mjs, generate-receipt-keys.mjs
-├── tests/                      # frontend unit tests, Playwright E2E, k6 smoke test
-└── docs/                       # Specs, AUDIT.md, UPGRADE_V2_REPORT.md, DEPLOY.md, C402.md, phase reports
+```mermaid
+flowchart TB
+    U[Visitor's browser] --> V[Website<br/>React, on Vercel]
+    V --> API[API<br/>Express, TypeScript]
+    API --> PG[(PostgreSQL<br/>all records)]
+    API --> RD[(Redis<br/>queue)]
+    RD --> W[Worker]
+    W --> PG
+    W --> E[AI engine<br/>Python, FastAPI]
+    E --> M[AI models<br/>Gemini, then Groq]
+    E --> T[Tools<br/>invoice check, calculator,<br/>dates, web page reader]
+    API --> C[Cardano<br/>test network]
 ```
 
----
+- **The website** is what people see.
+- **The API** checks who you are, what you may do and what a run costs.
+- **The worker** takes runs from the queue, so a slow run never blocks the website.
+- **The AI engine** talks to the AI model and gives an agent only the tools it was granted.
 
-## Key Routes
+## The 22 agents
 
-### Frontend Routes
-- **Public:** `/` · `/marketplace` · `/agents/:id` (with live guest try panel!) · `/publishers/:handle` · `/pricing` · `/docs/*` · `/about` · `/legal/*`
-- **Auth:** `/auth/signin` · `/auth/signup` · `/auth/forgot-password` · `/auth/reset-password` · `/auth/verify-email`
-- **Signed-in App:** `/app` · `/app/run` · `/app/run/:agentId` · `/app/runs` · `/app/wallet` (`?tab=balance|transactions|subscriptions|cardano|receipts`) · `/app/payments` (C402 Protocol Portal) · `/app/notifications` · `/app/teams` · `/app/settings`
-- **Developer (hidden from `Viewer`):** `/dev` · `/dev/agents` · `/dev/agents/new` · `/dev/agents/:id` · `/dev/workflows` · `/dev/analytics` · `/dev/earnings` · `/dev/customers` · `/dev/integrations`
-- **Admin (`Owner`/`Admin`):** `/admin` (Users, Moderation, Payments/Grant Credits/Reconcile, Disputes, Payouts, Providers, Audit log, Health)
+| Agent | What it does | Price per run |
+|---|---|---|
+| **InvoiceCheck** | Checks invoice sums and GST, line by line | 1 ADA |
+| **ReplyDesk** | Drafts customer replies from your own policies | 1 ADA |
+| **LeadScout** | Reads a company's website and drafts a first email | 2 ADA |
+| **MeetingMinutes** | Turns a transcript into decisions and a to-do list | 1 ADA |
+| **ReviewPulse** | Finds themes and fixes in customer reviews | 1 ADA |
+| **PostCraft** | Plans seven days of social media posts | 1 ADA |
+| **PlanBuilder** | Turns an idea into a one-page business plan | 2 ADA |
+| **PriceWise** | Works out a selling price and break-even sales | 1 ADA |
+| **CashPlanner** | Shows month by month when cash runs low | 1 ADA |
+| **StockKeeper** | Says what to reorder, how much and by when | 1 ADA |
+| **HireWriter** | Writes a job post, questions and a scoring sheet | 1 ADA |
+| **ProductPen** | Writes product titles and descriptions | 1 ADA |
+| **FollowUp** | Writes three polite follow-ups with dates | 1 ADA |
+| **FaqMaker** | Turns business facts into customer FAQs | 1 ADA |
+| **PolicyPen** | Drafts refund, delivery and booking policies | 1 ADA |
+| **PitchCoach** | Builds a pitch, slide outline and hard questions | 2 ADA |
+| **DayCount** | Counts days to a deadline | Free |
+| **PageBrief** | Summarises a public web page | Free |
+| **UnitWise** | Converts units for recipes, travel and more | Free |
+| **WordFit** | Fits text to an exact word or character limit | Free |
+| **StudyBuddy** | Teaches a topic and asks check questions | Free |
+| **SplitBill** | Splits a group bill exactly | Free |
 
-### Backend REST API (`/api/v1/*`) — Zero Scaffold Routes
-`GET /health` · `GET /config/public` · `GET /.well-known/agentforge-receipts.json`  
-`/public` (`POST /agents/:slug/try`, `/stats`, `/pricing`) · `/auth` · `/users` · `/teams` · `/invitations` · `/workspaces` · `/agents` · `/marketplace` · `/executions` · `/ai` · `/workflows` · `/api-keys` · `/integrations` · `/wallet` · `/payments` (Razorpay) · `/cardano` · `/c402` · `/receipts` · `/payouts` · `/notifications` · `/analytics` · `/earnings` · `/transactions` · `/billing` · `/security` · `/deployments` · `/monitoring` · `/admin`
+ADA is the currency of the Cardano network. Here it is **test ADA**, which has no real value.
 
----
+## What works today
 
-## Quick Start (Local Development)
+| Part | State |
+|---|---|
+| Marketplace, business advisor and agent runs | Working, with real AI models |
+| Building agents, ready-made agents and agent teams | Working |
+| Accounts, teams and roles | Working. Confirmation emails need an email key, which is not set up |
+| Paying with credits | Working, with free test credits. No real money is charged |
+| Paying with Cardano | Practice payments work. A payment from a real test-network wallet has not been tried yet |
+| Website on Vercel | Online |
+| API, worker and AI engine on Render | Ready to deploy, not online yet. Until then, agents run only on a local copy |
+| Some developer pages | Show sample data, marked as demo |
 
-### 1. Start Databases (Docker Desktop required)
+Agents use the free plans of Gemini and Groq, which limit the number of runs per day. When one model reaches its limit, the next one takes over, and the run says so.
+
+## Run it on your computer
+
+You need [Node.js 22](https://nodejs.org), [Python 3.11](https://www.python.org) and [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+**1. Get the code**
+
+```bash
+git clone https://github.com/abinash-reddy/Crewzilo.git
+cd Crewzilo
+npm install
+npm --prefix backend install
+```
+
+**2. Prepare the AI engine** (Windows)
+
+```bash
+cd ai-engine
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-dev.txt
+cd ..
+```
+
+**3. Add your settings.** Copy `backend/.env.example` to `backend/.env`, and `ai-engine/.env.example` to `ai-engine/.env`. In the second file, add a free key from [Google AI Studio](https://aistudio.google.com/apikey) as `GEMINI_API_KEY`. Set `ENGINE_INTERNAL_TOKEN` to the same random text, at least 32 characters long, in both files.
+
+**4. Prepare the database**
+
 ```bash
 docker compose up -d postgres redis
-```
-
-### 2. Migrate & Seed Backend
-```bash
 cd backend
-npm install
-npm run migrate          # Applies migrations 0001–0021
-npm run seed:agents      # Idempotently seeds the 22 Crewzilo Labs agents
-npm run cleanup:fixtures # Optional: removes stale test fixture agents from dev DB
+npm run migrate
+npm run seed:agents
+cd ..
 ```
 
-### 3. Run All 4 Services
-Everything in one terminal: `npm run restart` (or double-click `start.bat`). It stops this
-project's old copies first, so new code, agents and keys are used.
+**5. Start everything.** Double-click `start.bat`, or run:
 
-Or run each in its own terminal from the repo root:
 ```bash
-# Terminal 1 — AI Engine (:8000)
-cd ai-engine && .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-
-# Terminal 2 — Backend API (:4000)
-npm --prefix backend run dev
-
-# Terminal 3 — Execution Worker
-npm --prefix backend run worker
-
-# Terminal 4 — Frontend (:5173)
-npm run dev
+npm run restart
 ```
 
-### 4. Useful Scripts
-```bash
-npm run check            # Runs web lint, typecheck, unit tests + API typecheck/tests + engine pytest
-npm run build            # Type-checks and builds production frontend into dist/
-npm run smoke:providers  # Tests configured free-tier AI provider keys in ai-engine/.env
-npm run keys:generate    # Generates a fresh Ed25519 key pair for RECEIPT_SIGNING_KEY
+Then open **http://localhost:5173**.
+
+## Tech stack
+
+| Part | Built with |
+|---|---|
+| Website | React 19, TypeScript, Vite, Tailwind CSS, Motion, Three.js |
+| API and worker | Node.js, Express, TypeScript, Zod |
+| AI engine | Python, FastAPI, Pydantic |
+| AI models | Gemini and Groq by default. OpenAI, Anthropic, NVIDIA and OpenRouter are supported with a key |
+| Data | PostgreSQL, Redis |
+| Payments | Credits kept in a double-entry ledger, Cardano test network |
+| Hosting | Vercel for the website, Render (Docker) for the rest |
+
+```text
+Crewzilo/
+├── src/              Website
+├── backend/          API and worker
+├── ai-engine/        AI engine, models and tools
+├── infrastructure/   Database migrations and server settings
+├── contracts/        Cardano contract draft
+├── tests/            Website and browser tests
+├── scripts/          Start and maintenance scripts
+└── docs/             Documentation and pictures
 ```
 
----
+## Tests
 
-## Environment Variables (Summary)
+| Part | Tests | Command |
+|---|---|---|
+| Website | 88 | `npm test` |
+| API and worker | 105 | `cd backend && npm test` |
+| AI engine | 124 | `cd ai-engine && .venv\Scripts\python -m pytest` |
+| Whole site in a real browser | 270 | `npm run test:e2e` |
 
-Never commit `.env` files or secrets. All backend keys live in `backend/.env` and AI keys live in `ai-engine/.env`:
+GitHub runs checks on the website, API and AI engine after every push.
 
-- **Core:** `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `ENGINE_INTERNAL_TOKEN`, `AI_CREDENTIAL_ENCRYPTION_KEY`, `CORS_ORIGIN`
-- **AI Providers (free tiers):** `GEMINI_API_KEY`, `GROQ_API_KEY` (optional), `OPENROUTER_API_KEY` (optional)
-- **Tools (optional free tier):** `TAVILY_API_KEY` or `SERPER_API_KEY` (for `LeadScout` / `PostCraft` web search)
-- **Payments & Billing:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `PLATFORM_FEE_BPS`, `TESTNET_ADA_INR_RATE`
-- **Cardano Preprod & Receipts:** `CARDANO_NETWORK=preprod`, `KOIOS_BASE_URL`, `KOIOS_API_TOKEN`, `DEMETER_API_URL`, `DEMETER_API_KEY`, `PLATFORM_CARDANO_ADDRESS`, `CARDANO_MIN_CONFIRMATIONS`, `RECEIPT_SIGNING_KEY`
-- **Email (optional):** `RESEND_API_KEY`, `EMAIL_FROM`
+## Read more
 
-> Until `PLATFORM_CARDANO_ADDRESS` and `KOIOS_API_TOKEN` are configured, `/api/v1/health` and the C402 Protocol Portal honestly report **`SIMULATION MODE`**.
-
----
-
-## Documentation
-
-- [docs/AUDIT.md](docs/AUDIT.md) — Phase 0 root-cause audit (`AUD-1`–`AUD-9`)
-- [docs/UPGRADE_V2_REPORT.md](docs/UPGRADE_V2_REPORT.md) — Upgrade Spec v2 completion report & verification matrix
-- [docs/protocols/C402.md](docs/protocols/C402.md) — C402 (`x402 v2` Cardano profile) specification
-- [docs/decisions/escrow.md](docs/decisions/escrow.md) — Masumi vs custom Aiken escrow decision
-- [docs/DEPLOY.md](docs/DEPLOY.md) — Production deployment checklist (Docker Compose + Caddy)
-- [docs/reports/](docs/reports/) — Phase-by-phase engineering reports (`phase-0.md`–`phase-12.md`)
-- [docs/TESTING.md](docs/TESTING.md) — Testing setup and isolated test DB guarantees
+- [Technical reference](docs/TECHNICAL_REFERENCE.md): versions, folders, routes and settings
+- [Agent tools and ready-made agents](docs/AGENT_TOOLS_AND_READY_MADE.md)
+- [Paid runs and agent teams](docs/PAID_RUNS_AND_AGENT_TEAMS.md)
+- [Business advisor](docs/BUSINESS_ADVISOR.md)
+- [Backend architecture](docs/BACKEND_ARCHITECTURE.md)
+- [Deployment on Vercel and Render](docs/DEPLOYMENT.md)
+- [Testing](docs/TESTING.md)

@@ -14,7 +14,7 @@ def run(key: str, args: dict) -> dict:
 
 
 def test_new_tools_are_registered_with_strict_schemas():
-    for key in ("date_time", "text_stats", "unit_convert", "split_bill", "stock_plan", "read_web_page"):
+    for key in ("date_time", "text_stats", "unit_convert", "split_bill", "stock_plan", "invoice_check", "read_web_page"):
         spec = REGISTRY[key].spec()
         assert spec["name"] == key
         assert spec["parameters"]["additionalProperties"] is False
@@ -256,3 +256,56 @@ def test_stock_plan_flags_items_that_run_out_before_delivery():
 def test_stock_plan_rejects_lists_it_cannot_plan(args):
     with pytest.raises(ToolError):
         run("stock_plan", args)
+
+
+INVOICE = {
+    "taxRate": 18, "supplierState": "Karnataka", "buyerState": "karnataka ", "gstin": "29ABCDE1234F1Z5",
+    "statedSubtotal": 6600, "statedTax": 1188, "statedTotal": 7788,
+    "lines": [
+        {"name": "Laptop Stand", "quantity": 2, "rate": 1200, "stated": 2400},
+        {"name": "USB-C Hub", "quantity": 3, "rate": 850, "stated": 2700},
+        {"name": "HDMI Cable", "quantity": 5, "rate": 300, "stated": 1500},
+    ],
+}
+
+
+def test_invoice_check_finds_the_wrong_line_and_every_total_it_spoils():
+    result = run("invoice_check", INVOICE)
+    assert [row["ok"] for row in result["lines"]] == [True, False, True]
+    assert result["lines"][1]["correct"] == 2550
+    assert result["subtotal"] == {"stated": 6600, "correct": 6450, "ok": False}
+    assert (result["tax"]["cgst"], result["tax"]["sgst"], result["tax"]["correct"]) == (580.5, 580.5, 1161)
+    assert result["grandTotal"]["correct"] == 7611
+    assert result["gstinFormatOk"] is True and result["everythingCorrect"] is False
+
+
+def test_invoice_check_uses_igst_between_states_and_accepts_a_correct_invoice():
+    result = run("invoice_check", {
+        "taxRate": 5, "supplierState": "Kerala", "buyerState": "Goa", "statedTotal": 105,
+        "lines": [{"name": "Tea", "quantity": 4, "rate": 25, "stated": 100}],
+    })
+    assert result["tax"]["igst"] == 5 and "cgst" not in result["tax"]
+    assert result["grandTotal"]["ok"] is True and result["everythingCorrect"] is True
+    assert result["subtotal"]["ok"] is None, "nothing was stated, so nothing is judged"
+
+
+def test_invoice_check_handles_mixed_rates_and_unknown_states():
+    result = run("invoice_check", {"taxRate": 18, "gstin": "29ABCDE1234F1X5", "lines": [
+        {"name": "Pen", "quantity": 3, "rate": 9.99, "stated": -1},
+        {"name": "Book", "quantity": 1, "rate": 100, "taxRate": 0},
+    ]})
+    assert (result["subtotal"]["correct"], result["tax"]["correct"], result["grandTotal"]["correct"]) == (129.97, 5.39, 135.36)
+    assert result["lines"][0]["ok"] is None, "-1 means that no line total is written"
+    assert "Both states" in result["tax"]["note"] and result["gstinFormatOk"] is False
+
+
+@pytest.mark.parametrize("args", [
+    {"lines": []},
+    {"lines": [{"name": "Tea", "quantity": 1}]},
+    {"lines": [{"name": "Tea", "quantity": -1, "rate": 2}]},
+    {"lines": [{"name": "Tea", "quantity": 1, "rate": 2}], "taxRate": 400},
+    {"lines": [{"name": "Tea", "quantity": 1, "rate": 2}], "discount": 5},
+])
+def test_invoice_check_rejects_what_it_cannot_check(args):
+    with pytest.raises(ToolError):
+        run("invoice_check", args)

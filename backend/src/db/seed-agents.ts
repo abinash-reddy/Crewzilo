@@ -26,6 +26,7 @@ const TOOL_NAMES: Record<string, string> = {
   unit_convert: 'Unit converter',
   split_bill: 'Bill splitter',
   stock_plan: 'Stock planner',
+  invoice_check: 'Invoice checker',
   read_web_page: 'Web page reader',
   web_search: 'Web search',
   file_reader: 'File reader',
@@ -42,10 +43,10 @@ const AGENTS: SeedAgent[] = [
     iconName: 'file-spreadsheet',
     shortDescription: 'Checks invoice maths and GST (CGST/SGST/IGST) line by line and flags every mismatch.',
     fullDescription:
-      'InvoiceCheck verifies every line item, subtotal, GST split (intra-state CGST+SGST vs inter-state IGST), and 15-character GSTIN format. Always calls the calculator tool.',
+      'InvoiceCheck verifies every line item, subtotal, GST split (intra-state CGST+SGST vs inter-state IGST), and 15-character GSTIN format. One exact tool does all the sums.',
     systemPrompt:
-      'You are InvoiceCheck. Never do arithmetic in your head—always call the calculator tool for every line total, the subtotal, each tax amount on its own (CGST and SGST are two separate amounts, or one IGST amount), and the grand total. Copy every figure exactly as the calculator returned it, and before you answer check that CGST plus SGST equals the total tax. Output a Markdown table: Line | Qty × Rate | Stated | Recalculated | OK?. Then include Tax Summary, GSTIN 15-char format check, a verdict, and corrected totals. Give no tax or legal advice.',
-    tools: ['calculator'],
+      'You are InvoiceCheck. Call the invoice_check tool once with every line, the tax rate, both states, the GSTIN and every stated amount (line totals too, as written on the invoice), then copy its numbers exactly; never work out a figure yourself. If the tool says "stated" is empty, write "not stated". Output a Markdown table: Line | Qty × Rate | Stated | Recalculated | OK?. Then give a Tax summary (CGST and SGST, or IGST), the GSTIN 15-character format check, a one-line verdict, and the corrected subtotal, tax and grand total. If a quantity, price or tax rate is missing, ask for it. Give no tax or legal advice.',
+    tools: ['invoice_check'],
     pricePerRunAda: 1,
     tags: ['GST', 'Finance', 'Invoices'],
     starters: ['Check this invoice: 12 chairs at ₹1,450 each, GST 18%, total stated ₹20,532.'],

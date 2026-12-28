@@ -10,7 +10,7 @@ Monorepo: React frontend at the root, Express API + worker in `backend/`, FastAP
 | Frontend | `src/` (features in `src/features/<name>/`, public pages in `src/pages/`) | React 19, Vite 8, TS, Tailwind 4, zustand, react-router 7 |
 | API | `backend/src/` (`modules/<name>/` = routes, controller/service, repository, validator, dto) | Express 4, TS ESM, pg, zod, pino |
 | Worker | `backend/src/worker.ts` | Redis queue, DB lease/heartbeat, reaper |
-| Engine | `ai-engine/app/` | FastAPI; internal only, shared-token auth; `agent_chat` only; tools: calculator, date_time, text_stats, unit_convert, split_bill, stock_plan, read_web_page, http_request, web_search (needs a key); adapters for OpenAI, Anthropic, Gemini, NVIDIA |
+| Engine | `ai-engine/app/` | FastAPI; internal only, shared-token auth; `agent_chat` only; tools: calculator, date_time, text_stats, unit_convert, split_bill, stock_plan, invoice_check, read_web_page, http_request, web_search (needs a key); adapters for OpenAI, Anthropic, Gemini, NVIDIA |
 | Data | `infrastructure/database/migrations/NNNN_*.sql` (applied in order; tracked in `schema_migrations`) | PostgreSQL, Redis |
 
 - PostgreSQL is the source of truth. Redis carries execution IDs and cancel signals only.
