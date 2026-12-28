@@ -73,48 +73,19 @@ The AI decides **what** to do. Exact tools do the **sums**. For example, Invoice
 
 ### How a payment is handled
 
-```mermaid
-flowchart TD
-    A[Press Run] --> B{Is the agent free?}
-    B -- Yes --> F[Agent runs]
-    B -- No --> C[Payment window shows the price]
-    C --> D[Pay with credits]
-    C --> E[Pay with Cardano<br/>test network]
-    D --> D2[Credits are held]
-    E --> E2[Payment is checked<br/>and a signed receipt is made]
-    D2 --> F
-    E2 --> F
-    F --> G{Did the run finish?}
-    G -- Yes --> H[Payment is settled<br/>answer is delivered]
-    G -- No, paid with credits --> I[Held credits are returned]
-```
+![Flowchart: a free agent runs at once, a paid agent runs after credits or a Cardano test payment](docs/images/payment-flow.png)
 
 ### How an agent team works
 
 This is the ready-made team "Web page to social post" from the screenshot above.
 
-```mermaid
-flowchart LR
-    T[Web address] --> A[Page Reader<br/>reads the page] --> B[Post Writer<br/>writes a post] --> R[Finished post]
-```
+![Flowchart: a web address goes to Page Reader, then Post Writer, and becomes a post](docs/images/agent-team.png)
 
 Each step is a real agent run with its own record. A team can use your own agents and agents from the marketplace.
 
 ### How the system is built
 
-```mermaid
-flowchart TB
-    U[Visitor's browser] --> V[Website<br/>React, on Vercel]
-    V --> API[API<br/>Express, TypeScript]
-    API --> PG[(PostgreSQL<br/>all records)]
-    API --> RD[(Redis<br/>queue)]
-    RD --> W[Worker]
-    W --> PG
-    W --> E[AI engine<br/>Python, FastAPI]
-    E --> M[AI models<br/>Gemini, then Groq]
-    E --> T[Tools<br/>invoice check, calculator,<br/>dates, web page reader]
-    API --> C[Cardano<br/>test network]
-```
+![System diagram: website, API, queue, worker, AI engine, models, tools and database](docs/images/system.png)
 
 - **The website** is what people see.
 - **The API** checks who you are, what you may do and what a run costs.
