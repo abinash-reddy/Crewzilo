@@ -18,6 +18,7 @@ import { PASSWORD_RULES } from '@/features/auth/passwordRules'
 import { authApi } from '@/features/auth/api/authApi'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
 import type { DevMailPreview } from '@/features/auth/types/authTypes'
+import { useSystemStatus } from '@/features/system/useSystemStatus'
 
 const SPEECH: Record<HostMood, string> = {
   idle: 'Hello! Ready when you are.',
@@ -44,6 +45,9 @@ function AuthShell({
   children: ReactNode
 }) {
   const [field, setField] = useState<{ secret: boolean; progress: number } | null>(null)
+  const systemStatus = useSystemStatus()
+  const apiStatus = systemStatus.services.find((s) => s.id === 'api')
+  const backendDown = systemStatus.ready === false && apiStatus && !apiStatus.ok
 
   useEffect(() => {
     document.title = pageTitle(title)
@@ -71,6 +75,15 @@ function AuthShell({
             </div>
             <h1 className="font-brand text-[2.4rem] font-extrabold leading-[1.05] tracking-[-0.03em] text-ink">{title}</h1>
             <p className="mt-2.5 text-base leading-relaxed text-ink-soft">{subtitle}</p>
+            {backendDown && systemStatus.problem && (
+              <p role="status" className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden />
+                <span>
+                  <strong className="font-semibold">Backend status: {apiStatus.detail}.</strong>{' '}
+                  {systemStatus.problem}
+                </span>
+              </p>
+            )}
             {error && (
               <p role="alert" className="mt-6 flex items-start gap-2.5 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {error}

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { authorizedRequest } from '@/features/auth/api/authorizedRequest'
+import { ApiError, authorizedRequest } from '@/features/auth/api/authorizedRequest'
 
 interface HealthResponse {
   db: 'online' | 'offline'
@@ -27,9 +27,29 @@ export interface SystemStatus {
   problem: string | null
 }
 
-export function describeHealth(health: HealthResponse | undefined, failed: boolean): SystemStatus {
+export function describeHealth(
+  health: HealthResponse | undefined,
+  failed: boolean,
+  errorStatus?: number
+): SystemStatus {
   if (!health) {
     if (!failed) return { ready: null, services: [], problem: null }
+    if (errorStatus === 404) {
+      return {
+        ready: false,
+        services: [{ id: 'api', label: 'API', ok: false, detail: 'Not deployed (404)' }],
+        problem:
+          'Backend API is not deployed or unreachable (404). Deploy the backend on Render (render.yaml) and verify the rewrite URL in vercel.json.',
+      }
+    }
+    if (errorStatus === 502 || errorStatus === 503 || errorStatus === 504) {
+      return {
+        ready: false,
+        services: [{ id: 'api', label: 'API', ok: false, detail: 'Starting up' }],
+        problem:
+          'The backend server is waking up or temporarily unavailable. Wait a moment and try again.',
+      }
+    }
     return {
       ready: false,
       services: [{ id: 'api', label: 'API', ok: false, detail: 'Not responding' }],
@@ -65,5 +85,6 @@ export function useSystemStatus(): SystemStatus {
     refetchInterval: 30_000,
     retry: false,
   })
-  return describeHealth(query.data, query.isError)
+  const errorStatus = query.error instanceof ApiError ? query.error.status : undefined
+  return describeHealth(query.data, query.isError, errorStatus)
 }

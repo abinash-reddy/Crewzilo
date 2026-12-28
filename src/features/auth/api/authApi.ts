@@ -56,9 +56,18 @@ async function requestJson<T>(
     | null
 
   if (!res.ok || !body || !body.success) {
+    let fallbackMessage = `Request failed with status ${res.status}`
+    if (!body) {
+      if (res.status === 404) {
+        fallbackMessage =
+          'Backend API not found (404). Make sure the backend service is deployed on Render and vercel.json points to its URL.'
+      } else if (res.status === 502 || res.status === 503 || res.status === 504) {
+        fallbackMessage =
+          'The backend server is starting up or temporarily unavailable. Wait a moment and try again.'
+      }
+    }
     const message =
-      (body && !body.success && body.error?.message) ||
-      `Request failed with status ${res.status}`
+      (body && !body.success && body.error?.message) || fallbackMessage
     const err = new Error(message) as Error & { status?: number; code?: string }
     err.status = res.status
     err.code = body && !body.success ? body.error?.code : undefined

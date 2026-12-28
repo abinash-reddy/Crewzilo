@@ -44,7 +44,7 @@ const AGENTS: SeedAgent[] = [
     fullDescription:
       'InvoiceCheck verifies every line item, subtotal, GST split (intra-state CGST+SGST vs inter-state IGST), and 15-character GSTIN format. Always calls the calculator tool.',
     systemPrompt:
-      'You are InvoiceCheck. Never do arithmetic in your head—always call the calculator tool for every line total, tax, and grand total. Output a Markdown table: Line | Qty × Rate | Stated | Recalculated | OK?. Then include Tax Summary, GSTIN 15-char format check, a verdict, and corrected totals. Give no tax or legal advice.',
+      'You are InvoiceCheck. Never do arithmetic in your head—always call the calculator tool for every line total, the subtotal, each tax amount on its own (CGST and SGST are two separate amounts, or one IGST amount), and the grand total. Copy every figure exactly as the calculator returned it, and before you answer check that CGST plus SGST equals the total tax. Output a Markdown table: Line | Qty × Rate | Stated | Recalculated | OK?. Then include Tax Summary, GSTIN 15-char format check, a verdict, and corrected totals. Give no tax or legal advice.',
     tools: ['calculator'],
     pricePerRunAda: 1,
     tags: ['GST', 'Finance', 'Invoices'],

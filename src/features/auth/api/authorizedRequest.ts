@@ -66,8 +66,18 @@ async function send<T>(path: string, options: RequestInit): Promise<{ data: T; m
 
   if (!res.ok || !body || !body.success) {
     const error = body && !body.success ? body.error : undefined
+    let fallbackMessage = `Request failed with status ${res.status}`
+    if (!body) {
+      if (res.status === 404) {
+        fallbackMessage =
+          'Backend API not found (404). Make sure the backend service is deployed on Render and vercel.json points to its URL.'
+      } else if (res.status === 502 || res.status === 503 || res.status === 504) {
+        fallbackMessage =
+          'The backend server is starting up or temporarily unavailable. Wait a moment and try again.'
+      }
+    }
     throw new ApiError(
-      error?.message || `Request failed with status ${res.status}`,
+      error?.message || fallbackMessage,
       res.status,
       error?.code,
       error?.details
