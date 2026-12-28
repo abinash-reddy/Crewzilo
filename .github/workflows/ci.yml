@@ -1,4 +1,4 @@
-name: AgentForge CI
+name: Crewzilo CI
 
 on:
   push:
